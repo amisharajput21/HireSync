@@ -20,16 +20,21 @@ app.disable('x-powered-by');
 app.use(securityHeaders);
 
 // CORS configuration for local and configured client origins
-const allowedOrigins = (process.env.CLIENT_ORIGIN || 'http://localhost:3000,http://127.0.0.1:3000')
+const normalizeOrigin = value => value.trim().replace(/\/+$/, '');
+
+const allowedOrigins = (
+  process.env.CLIENT_ORIGIN ||'https://hiresync-seven.vercel.app,https://hiresync-git-main-festify3.vercel.app,http://localhost:3000,http://127.0.0.1:3000'
+)
   .split(',')
-  .map(o => o.trim())
+  .map(normalizeOrigin)
   .filter(Boolean);
 
 app.use(cors({
   origin: (origin, callback) => {
     if (!origin) return callback(null, true);
-    if (allowedOrigins.includes(origin)) return callback(null, true);
-    if (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) {
+    const cleanedOrigin = normalizeOrigin(origin);
+    if (allowedOrigins.includes(cleanedOrigin)) return callback(null, true);
+    if (/^http:\/\/(localhost|127\.0\.0.1)(:\d+)?$/.test(cleanedOrigin)) {
       return callback(null, true);
     }
     return callback(new Error(`CORS blocked for origin: ${origin}`));
