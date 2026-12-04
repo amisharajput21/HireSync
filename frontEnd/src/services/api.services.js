@@ -1,4 +1,4 @@
-const API_BASE = 'https://6afed367b55b64cccb2da3dc-api-capstone.myanatomy.ai';
+const API_BASE = '[https://hiresync-backend-eews.onrender.com](https://hiresync-backend-eews.onrender.com)';
 
 async function request(path, options = {}) {
   const url = path.startsWith('http') ? path : `${API_BASE}${path}`;
