@@ -7,7 +7,7 @@ async function request(path, options = {}) {
   try {
     response = await fetch(url, options);
   } catch {
-    throw new Error(`Unable to reach the server at ${url}. Please verify that the backend is running on port 4000.`);
+    throw new Error(`Unable to reach the server at ${url}. Check CORS settings or backend server status.`);
   }
 
   const contentType = response.headers.get('content-type') || '';
@@ -71,4 +71,3 @@ export async function getAnalysisByIdApi(token, id) {
     headers: { Authorization: `Bearer ${token}` }
   });
 }
-
