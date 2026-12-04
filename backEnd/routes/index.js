@@ -17,15 +17,23 @@ const PORT = process.env.PORT || 8080;
 
 const normalizeOrigin = value => value.trim().replace(/\/+$/, '');
 
-const allowedOrigins = (
-  process.env.CLIENT_ORIGIN ||
-  'https://hiresync-seven.vercel.app,https://hiresync-git-main-festify3.vercel.app,http://localhost:3000,http://127.0.0.1:3000'
-)
+// CORS configuration for local and configured client origins
+const normalizeOrigin = value => value.trim().replace(/^["']|["']$/g, '').replace(/\/+$/, '');
+
+const envOrigins = (process.env.CLIENT_ORIGIN || '')
   .split(',')
   .map(normalizeOrigin)
   .filter(Boolean);
 
-const corsOptions = {
+const allowedOrigins = [
+  'http://localhost:3000',
+  'http://127.0.0.1:3000',
+  'https://hiresync-seven.vercel.app',
+  'https://hiresync-git-main-festify3.vercel.app',
+  ...envOrigins
+];
+
+app.use(cors({
   origin: (origin, callback) => {
     if (!origin) return callback(null, true);
     const cleanedOrigin = normalizeOrigin(origin);
@@ -33,12 +41,13 @@ const corsOptions = {
     if (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(cleanedOrigin)) {
       return callback(null, true);
     }
-    return callback(null, false);
+    if (/^https:\/\/hiresync-.*\.vercel\.app$/.test(cleanedOrigin)) {
+      return callback(null, true);
+    }
+    return callback(new Error(`CORS blocked for origin: ${origin}`));
   },
-  credentials: true,
-  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization']
-};
+  credentials: true
+}));
 
 app.use(cors(corsOptions));
 app.options('*', cors(corsOptions));
