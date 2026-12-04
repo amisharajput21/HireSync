@@ -1,4 +1,4 @@
-const API_BASE = '[https://hiresync-backend-eews.onrender.com](https://hiresync-backend-eews.onrender.com)';
+const API_BASE = 'https://hiresync-backend-eews.onrender.com';
 
 async function request(path, options = {}) {
   const url = path.startsWith('http') ? path : `${API_BASE}${path}`;
